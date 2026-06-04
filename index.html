@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FactVault AI — Unlimited Facts & Tips</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0f1219;
+    --surface2: #161c28;
+    --border: #1e2535;
+    --gold: #f5c842;
+    --gold2: #e8a020;
+    --cyan: #00e5cc;
+    --text: #e8eaf0;
+    --muted: #5a6380;
+    --fact-color: var(--gold);
+    --tip-color: var(--cyan);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 36px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: rgba(8,10,15,0.93);
+    backdrop-filter: blur(16px);
+    z-index: 200;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--gold); }
+  .logo sup {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.5rem; color: var(--cyan);
+    letter-spacing: 0.1em; vertical-align: super;
+    margin-left: 3px; text-transform: uppercase;
+  }
+
+  .hdr-right { display: flex; align-items: center; gap: 12px; }
+
+  .tab-group {
+    display: flex; gap: 3px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 50px; padding: 4px;
+  }
+  .tab-btn {
+    padding: 7px 18px; border: none; border-radius: 50px;
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s; background: transparent; color: var(--muted);
+  }
+  .tab-btn.active { background: var(--gold); color: #080a0f; }
+
+  .stat-pill {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 50px;
+  }
+  .stat-pill b { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 64px 20px 44px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 320px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,200,66,0.09) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: 'DM Mono', monospace; font-size: 0.67rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(245,200,66,0.28);
+    padding: 5px 14px; border-radius: 50px; margin-bottom: 22px;
+  }
+  .ai-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+    font-weight: 900; line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+
+  .hero p {
+    color: var(--muted); font-size: 0.97rem;
+    max-width: 440px; margin: 0 auto 32px; line-height: 1.75;
+  }
+
+  /* GENERATE BUTTON */
+  .gen-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gold); color: #080a0f;
+    border: none; padding: 15px 38px; border-radius: 50px;
+    font-family: 'DM Mono', monospace; font-size: 0.82rem;
+    font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 0 36px rgba(245,200,66,0.22);
+    position: relative; overflow: hidden;
+  }
+  .gen-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+    transform: translateX(-100%); transition: transform 0.55s ease;
+  }
+  .gen-btn:hover::before { transform: translateX(100%); }
+  .gen-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 44px rgba(245,200,66,0.38); }
+  .gen-btn:active { transform: translateY(0); }
+  .gen-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .spin { animation: spinA 0.7s linear infinite; }
+  @keyframes spinA { to { transform: rotate(360deg); } }
+
+  /* TOPIC INPUT */
+  .topic-wrap {
+    display: flex; align-items: center; gap: 10px;
+    max-width: 480px; margin: 0 auto 28px;
+  }
+  .topic-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 50px; padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    color: var(--text); outline: none; transition: border-color 0.2s;
+  }
+  .topic-input::placeholder { color: var(--muted); }
+  .topic-input:focus { border-color: rgba(245,200,66,0.4); }
+
+  /* TICKER */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface); padding: 9px 0; margin-bottom: 0;
+  }
+  .ticker { display: flex; gap: 56px; animation: tick 28s linear infinite; white-space: nowrap; }
+  @keyframes tick { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .ticker-item {
+    font-family: 'DM Mono', monospace; font-size: 0.67rem;
+    letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; flex-shrink: 0;
+  }
+  .ticker-item em { color: var(--gold); font-style: normal; margin-right: 5px; }
+
+  /* CARDS AREA */
+  .cards-area {
+    padding: 36px 36px 80px;
+    max-width: 1180px; margin: 0 auto;
+  }
+
+  .sec-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .sec-title {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+    white-space: nowrap;
+  }
+  .sec-line { flex: 1; height: 1px; background: var(--border); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 26px;
+    position: relative; overflow: hidden;
+    transition: all 0.3s ease;
+    animation: cardIn 0.5s ease both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(22px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .card.fact-card::before { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .card.tip-card::before  { background: linear-gradient(90deg, var(--cyan), #007aff); }
+
+  .card:hover { border-color: rgba(245,200,66,0.22); transform: translateY(-5px); box-shadow: 0 16px 44px rgba(0,0,0,0.45); }
+  .card.tip-card:hover { border-color: rgba(0,229,204,0.22); }
+  .card:hover::before { transform: scaleX(1); }
+
+  /* card shimmer while loading */
+  .card.loading {
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease infinite, cardIn 0.5s ease both;
+    border-color: var(--border);
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  .card-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace; font-size: 0.63rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 50px; margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .fact-tag { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid rgba(245,200,66,0.18); }
+  .tip-tag  { background: rgba(0,229,204,0.09); color: var(--cyan); border: 1px solid rgba(0,229,204,0.18); }
+
+  .blink { animation: blink 2.2s ease infinite; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .card-body { font-size: 0.93rem; line-height: 1.78; color: var(--text); font-weight: 300; }
+
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .card-num { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); }
+
+  .act-btns { display: flex; gap: 7px; }
+  .act-btn {
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all 0.18s; color: var(--muted);
+  }
+  .act-btn:hover { background: var(--border); color: var(--text); }
+  .act-btn.liked { color: var(--gold); border-color: rgba(245,200,66,0.35); }
+  .act-btn svg { width: 13px; height: 13px; }
+
+  /* SKELETON PLACEHOLDER */
+  .skel { min-height: 160px; }
+  .skel-line {
+    height: 10px; border-radius: 6px;
+    background: var(--surface2); margin-bottom: 10px;
+  }
+  .skel-line:nth-child(1){ width:40%; }
+  .skel-line:nth-child(2){ width:95%; }
+  .skel-line:nth-child(3){ width:88%; }
+  .skel-line:nth-child(4){ width:75%; }
+
+  /* ERROR STATE */
+  .error-card {
+    background: rgba(255,79,79,0.06); border: 1px solid rgba(255,79,79,0.22);
+    border-radius: 14px; padding: 22px;
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; color: #ff7070;
+    grid-column: 1/-1; text-align: center; line-height: 1.7;
+  }
+
+  /* EMPTY */
+  .empty {
+    grid-column: 1/-1; text-align: center; padding: 70px 20px;
+  }
+  .empty-icon { font-size: 2.8rem; margin-bottom: 14px; opacity: 0.3; }
+  .empty p { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* LOAD MORE */
+  .load-more-wrap { text-align: center; margin-top: 36px; }
+  .load-more-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); padding: 11px 28px; border-radius: 50px;
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.22s;
+  }
+  .load-more-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .load-more-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 18px;
+    font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.45);
+    transform: translateY(70px); opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 9998; display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+
+  /* RESPONSIVE */
+  @media(max-width:700px) {
+    header { padding: 14px 18px; }
+    .stat-pill { display: none; }
+    .hero { padding: 48px 18px 36px; }
+    .cards-area { padding: 24px 18px 60px; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @keyframes flashG {
+    0%   { box-shadow: 0 0 0 0 rgba(245,200,66,0.55); }
+    100% { box-shadow: 0 0 0 14px rgba(245,200,66,0); }
+  }
+  .flash { animation: flashG 0.5s ease; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Fact<span>Vault</span><sup>AI</sup></div>
+  <div class="tab-group">
+    <button class="tab-btn active" data-tab="all">All</button>
+    <button class="tab-btn" data-tab="facts">Facts</button>
+    <button class="tab-btn" data-tab="tips">Tips</button>
+  </div>
+  <div class="hdr-right">
+    <div class="stat-pill">Total: <b id="totalCount">0</b></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge"><span class="ai-dot"></span> AI-Powered · Truly Unlimited</div>
+  <h1>Infinite <em>Facts</em> &<br>Tips & Tricks</h1>
+  <p>Every click generates brand-new content using AI — never repeats, never runs out.</p>
+
+  <div class="topic-wrap">
+    <input class="topic-input" id="topicInput" type="text"
+           placeholder="Topic chahiye? (e.g. India, Physics, Cooking…)" maxlength="60">
+  </div>
+
+  <button class="gen-btn" id="genBtn" onclick="generate()">
+    <svg id="genIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+      <path d="M1 4v6h6M23 20v-6h-6"/>
+      <path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15"/>
+    </svg>
+    Generate
+  </button>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- CARDS -->
+<div class="cards-area">
+  <div class="sec-header">
+    <div class="sec-title">AI Generated · Live</div>
+    <div class="sec-line"></div>
+  </div>
+  <div class="cards-grid" id="grid">
+    <div class="empty">
+      <div class="empty-icon">◎</div>
+      <p>Hit Generate to get AI-powered facts & tips!</p>
+    </div>
+  </div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+    <button class="load-more-btn" id="loadMoreBtn" onclick="generate()">↻ Generate More</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastTxt">Copied!</span>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const MODEL   = 'claude-sonnet-4-20250514';
+const COUNT   = 6; // cards per batch
+
+let totalCount = 0;
+let cardId = 0;
+let activeTab = 'all';
+let isLoading = false;
+
+// ── TICKER ───────────────────────────────────────────────────────────────
+(function buildTicker() {
+  const items = [
+    '🤖 AI Generated', '♾ Unlimited Supply', '🔬 Science', '💡 Life Tips',
+    '🚀 Space', '🧠 Brain Hacks', '💻 Tech Tricks', '🌿 Nature',
+    '📚 History', '💰 Finance', '⚡ Physics', '🎯 Productivity',
+    '🌊 Biology', '🛠 How-To', '🏏 Sports', '🍳 Cooking'
+  ];
+  const doubled = [...items, ...items];
+  document.getElementById('ticker').innerHTML =
+    doubled.map(i => `<span class="ticker-item"><em>✦</em>${i}</span>`).join('');
+})();
+
+// ── TABS ─────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+  });
+});
+
+// ── GENERATE ─────────────────────────────────────────────────────────────
+async function generate() {
+  if (isLoading) return;
+  isLoading = true;
+  setLoading(true);
+
+  const topic = document.getElementById('topicInput').value.trim();
+  const grid = document.getElementById('grid');
+
+  // Build skeleton cards
+  const skels = [];
+  for (let i = 0; i < COUNT; i++) {
+    const s = document.createElement('div');
+    s.className = 'card skel loading';
+    s.style.animationDelay = `${i * 0.06}s`;
+    s.innerHTML = `<div class="skel-line"></div><div class="skel-line"></div>
+                   <div class="skel-line"></div><div class="skel-line"></div>`;
+    skels.push(s);
+    grid.querySelector('.empty') && grid.querySelector('.empty').remove();
+    grid.appendChild(s);
+  }
+
+  try {
+    const typeInstruction =
+      activeTab === 'facts' ? 'Generate only Random Facts.' :
+      activeTab === 'tips'  ? 'Generate only Tips & Tricks.' :
+      'Mix of Random Facts and Tips & Tricks (roughly half each).';
+
+    const topicLine = topic ? `Focus specifically on the topic: "${topic}".` : 'Use varied interesting topics.';
+
+    const prompt = `You are a knowledge generator. ${typeInstruction} ${topicLine}
+
+Generate exactly ${COUNT} items. Each item must be genuinely interesting, surprising, or useful.
+
+Respond ONLY with valid JSON array (no markdown, no explanation):
+[
+  {
+    "type": "fact" or "tip",
+    "category": "Science|Space|Biology|History|Physics|Nature|Tech|Productivity|Health|Finance|Learning|Food|Sports|Geography|Psychology|Engineering|Coding",
+    "text": "The fact or tip text here. Use <strong> tags around key terms for emphasis."
+  }
+]
+
+Rules:
+- Each text must be 1-3 sentences, genuinely interesting and specific.
+- Facts: surprising, lesser-known, verifiable.
+- Tips: actionable, practical, immediately useful.
+- Vary categories. No duplicates.
+- Respond with ONLY the JSON array.`;
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+
+    let raw = data.content.map(c => c.text || '').join('');
+    // Strip markdown fences if present
+    raw = raw.replace(/```json|```/gi, '').trim();
+    // Extract JSON array
+    const match = raw.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('No JSON array in response');
+    const items = JSON.parse(match[0]);
+
+    // Replace skeletons with real cards
+    items.forEach((item, i) => {
+      const skel = skels[i];
+      if (!skel) return;
+      const id = ++cardId;
+      totalCount++;
+      const isTip = item.type === 'tip';
+      const card = document.createElement('div');
+      card.className = `card ${isTip ? 'tip-card' : 'fact-card'}`;
+      card.dataset.cat = item.category || '';
+      card.style.animationDelay = `${i * 0.07}s`;
+      card.innerHTML = `
+        <div class="card-tag ${isTip ? 'tip-tag' : 'fact-tag'}">
+          <span class="blink"></span>
+          ${isTip ? '⚡ Tip' : '✦ Fact'} · ${item.category || 'General'}
+        </div>
+        <div class="card-body">${item.text}</div>
+        <div class="card-foot">
+          <span class="card-num">#${String(id).padStart(4,'0')}</span>
+          <div class="act-btns">
+            <button class="act-btn" title="Copy" onclick="copyCard(this, \`${escAttr(item.text)}\`)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+              </svg>
+            </button>
+            <button class="act-btn" title="Like" onclick="likeCard(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+              </svg>
+            </button>
+          </div>
+        </div>`;
+      skel.replaceWith(card);
+    });
+
+    // Remove any leftover skeletons
+    skels.forEach(s => s.isConnected && s.remove());
+
+    document.getElementById('totalCount').textContent = totalCount;
+    document.getElementById('loadMoreWrap').style.display = 'block';
+
+  } catch (err) {
+    // Remove skeletons, show error
+    skels.forEach(s => s.isConnected && s.remove());
+    const errEl = document.createElement('div');
+    errEl.className = 'error-card';
+    errEl.innerHTML = `⚠ Could not generate content.<br><small>${err.message}</small><br><small style="opacity:0.6">Make sure you are running this on a server (not file://). GitHub Pages works perfectly.</small>`;
+    grid.appendChild(errEl);
+  }
+
+  isLoading = false;
+  setLoading(false);
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────────────────
+function setLoading(on) {
+  const btn = document.getElementById('genBtn');
+  const icon = document.getElementById('genIcon');
+  const lm = document.getElementById('loadMoreBtn');
+  btn.disabled = on;
+  if (lm) lm.disabled = on;
+  if (on) {
+    icon.classList.add('spin');
+    btn.childNodes[2].textContent = ' Generating…';
+  } else {
+    icon.classList.remove('spin');
+    btn.childNodes[2].textContent = ' Generate';
+  }
+}
+
+function copyCard(btn, text) {
+  const plain = text.replace(/<[^>]*>/g, '');
+  navigator.clipboard.writeText(plain).then(() => {
+    btn.closest('.card').classList.add('flash');
+    setTimeout(() => btn.closest('.card').classList.remove('flash'), 500);
+    showToast('✓ Copied to clipboard!');
+  }).catch(() => showToast('Copy failed'));
+}
+
+function likeCard(btn) {
+  btn.classList.toggle('liked');
+  showToast(btn.classList.contains('liked') ? '❤ Saved!' : 'Removed from saved');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTxt').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function escAttr(s) {
+  return s.replace(/`/g, '\\`').replace(/\$/g, '\\$');
+}
+
+// Enter key on topic input
+document.getElementById('topicInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') generate();
+});
+</script>
+</body>
+</html>
+
